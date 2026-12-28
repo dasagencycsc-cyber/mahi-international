@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mahi International — Tiles &amp; Sanitaryware</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#14366B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- SheetJS for Excel/CSV Stock Upload -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js for Smooth Mobile Dealer Presentation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --navy: #14366B;
+      --navy-dark: #0D254B;
+      --terracotta: #C05E30;
+      --water: #2B8CBE;
+      --gold: #E09F3E;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --success: #15803D;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 82px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--navy);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(20, 54, 107, 0.08);
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .brand-logo {
+      height: 40px;
+      width: auto;
+      max-width: 96px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--terracotta);
+      letter-spacing: 0.7px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 125px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: #E2E8F0; }
+
+    /* Sync Banner */
+    .sync-bar {
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+      padding: 5px 14px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-cloud { background: #16A34A; }
+    .dot-local { background: #D97706; }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-accent { background: var(--terracotta); color: #fff; }
+    .btn-water { background: var(--water); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+    .btn-light { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(20, 54, 107, 0.1);
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      padding: 2.5px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .tag-tiles { background: #DBEAFE; color: var(--navy); }
+    .tag-sanitary { background: #FFEDD5; color: var(--terracotta); }
+    .tag-size { background: #F1F5F9; color: #334155; }
+    .tag-ok { background: #DCFCE7; color: var(--success); }
+    .tag-low { background: #FEF3C7; color: #B45309; }
+    .tag-out { background: #FEE2E2; color: var(--danger); }
+    .tag-user { background: #EDE9FE; color: #5B21B6; }
+    .tag-admin { background: #FEF3C7; color: #92400E; }
+
+    /* Catalog Cards */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .catalog-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .catalog-thumb {
+      height: 125px;
+      background: linear-gradient(135deg, #EFF6FF, #F8FAFC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .catalog-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pdf-badge {
+      font-size: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--terracotta);
+      font-weight: 800;
+    }
+    .pdf-badge span { font-size: 10.5px; color: var(--navy); margin-top: 4px; }
+    .catalog-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .catalog-name { font-weight: 700; font-size: 14px; color: var(--text); }
+    .catalog-meta { font-size: 11.5px; color: var(--muted); }
+    .catalog-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+
+    /* Stock & Order Search Results */
+    .stock-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stock-info { min-width: 0; flex: 1; }
+    .stock-title { font-weight: 700; font-size: 13.5px; color: var(--navy); }
+    .stock-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .stock-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+    .order-search-results {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .picker-card {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .picker-controls {
+      display: grid;
+      grid-template-columns: 72px 102px 1fr;
+      gap: 6px;
+      margin-top: 7px;
+      align-items: center;
+    }
+
+    /* Order Cart Item */
+    .order-item-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #F8FAFC;
+    }
+    .cart-inputs {
+      display: grid;
+      grid-template-columns: 74px 96px 1fr auto;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: end;
+    }
+    @media (max-width: 460px) {
+      .cart-inputs { grid-template-columns: 1fr 1fr; }
+    }
+
+    .summary-box {
+      background: #F0F6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      border-top: 1px dashed #93C5FD;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    /* KPI Mini Bar */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* User Card */
+    .user-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation (5 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px env(safe-area-inset-bottom, 6px);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--navy); }
+    .nav-btn.active::after {
+      content: "";
+      width: 22px;
+      height: 3px;
+      background: var(--terracotta);
+      border-radius: 2px;
+      margin-top: 2px;
+    }
+    .cart-badge {
+      position: absolute;
+      top: 0;
+      right: 12%;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+
+    /* Fullscreen Dealer Presenter */
+    .presenter {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #0F172A;
+      color: #fff;
+      display: none;
+      flex-direction: column;
+    }
+    .presenter.open { display: flex; }
+    .presenter-bar {
+      background: var(--navy-dark);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid var(--terracotta);
+    }
+    .presenter-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .presenter-brand img { height: 28px; background: #fff; padding: 2px 4px; border-radius: 4px; }
+    .presenter-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .presenter-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .presenter-stage canvas, .presenter-stage img {
+      max-width: none;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      background: #fff;
+      border-radius: 4px;
+    }
+    .presenter-controls {
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid #334155;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty-state .big { font-size: 34px; margin-bottom: 6px; }
+
+    /* Print Slip */
+    #printArea { display: none; }
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; padding: 20px; color: #000; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-wrap" onclick="openModal('logoModal')" title="Tap to change logo">
+      <img id="headerLogo" class="brand-logo" src="logo.png" alt="Mahi International Logo" />
+      <div class="brand-text">
+        <h1>MAHI INTERNATIONAL</h1>
+        <span>TILES &amp; SANITARYWARE</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="user-chip" id="activeUserChip" onclick="openUserSwitchModal()" title="Switch or Add User">
+        👤 Sign In
+      </button>
+      <button class="icon-btn" onclick="openModal('cloudModal')" title="Multi-User Cloud Sync">☁️</button>
+      <button class="icon-btn" onclick="openModal('installModal')" title="Install as App / APK">📱</button>
+    </div>
+  </header>
+
+  <!-- Sync Status Bar -->
+  <div class="sync-bar">
+    <div id="syncStatusText"><span class="sync-dot dot-local"></span>Local Device Mode (Connect Cloud Sync for Live Multi-Phone Orders)</div>
+    <button class="btn btn-light btn-xs" onclick="syncAllFromCloud(true)">🔄 Sync</button>
+  </div>
+
+  <main class="container">
+
+    <!-- TAB 1: CATALOGS -->
+    <section id="tab-catalogs" class="tab-section active">
+      <div class="card">
+        <div class="section-title">
+          <span>📚 Dealer Catalog Showcase</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('uploadCatalogModal')">+ Upload Catalog</button>
+        </div>
+        <div class="pills" id="catTypePills">
+          <button class="pill active" onclick="setCatFilter('All', this)">All</button>
+          <button class="pill" onclick="setCatFilter('Tiles', this)">🧱 Tiles</button>
+          <button class="pill" onclick="setCatFilter('Sanitaryware', this)">🚿 Sanitaryware</button>
+        </div>
+        <div class="pills" id="catSubPills"></div>
+        <input type="text" id="catSearch" placeholder="🔍 Search catalog by name, size, or category..." oninput="renderCatalogs()" />
+      </div>
+
+      <div id="catalogList" class="catalog-grid"></div>
+    </section>
+
+    <!-- TAB 2: STOCK -->
+    <section id="tab-stock" class="tab-section">
+      <div class="card">
+        <div class="section-title">
+          <span>📦 Stock Inventory</span>
+          <span id="stockCountBadge" class="tag tag-tiles">0 Items</span>
+        </div>
+        <div class="row" style="margin-bottom: 10px;">
+          <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+            ⬆️ Upload Excel / CSV
+            <input type="file" id="stockFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleStockFile(event)" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="downloadSampleExcel()">⬇️ Sample Template</button>
+          <button class="btn btn-light btn-sm" onclick="loadSampleStock()">⚡ Demo Stock</button>
+          <button class="btn btn-accent btn-sm" onclick="openAddStockModal()">+ Add Item</button>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="stockSearch" placeholder="🔍 Search product, SKU, size..." oninput="renderStock()" />
+          <select id="stockCatFilter" onchange="renderStock()">
+            <option value="All">All Categories</option>
+            <option value="Tiles">Tiles</option>
+            <option value="Sanitaryware">Sanitaryware</option>
+          </select>
+        </div>
+      </div>
+      <div id="stockList"></div>
+    </section>
+
+    <!-- TAB 3: CREATE ORDER -->
+    <section id="tab-order" class="tab-section">
+      <div class="card">
+        <div class="section-title">
+          <span>🧾 New Dealer Order</span>
+          <span id="orderBookingUserBadge" class="tag tag-user">👤 Not Signed In</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Dealer / Party Name *</label>
+            <input type="text" id="ordDealer" placeholder="e.g., Promila Hardware Stores" />
+          </div>
+          <div>
+            <label>Dealer Phone / WhatsApp</label>
+            <input type="tel" id="ordPhone" placeholder="e.g., 98XXXXXXXX" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>City / Area</label>
+            <input type="text" id="ordCity" placeholder="e.g., Bankura" />
+          </div>
+          <div>
+            <label>Order Notes / Transport</label>
+            <input type="text" id="ordNotes" placeholder="Delivery note, vehicle, etc." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Add Products in Order Section -->
+      <div class="card">
+        <div class="section-title">
+          <span>🔍 Search &amp; Add Products</span>
+          <button class="btn btn-accent btn-sm" onclick="openModal('manualItemModal')">+ Custom Item</button>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="orderProductSearch" placeholder="🔍 Search stock by name, SKU, size..." oninput="renderOrderProductSearch()" />
+          <select id="orderProductCatFilter" onchange="renderOrderProductSearch()">
+            <option value="All">All Categories</option>
+            <option value="Tiles">Tiles</option>
+            <option value="Sanitaryware">Sanitaryware</option>
+          </select>
+        </div>
+        <div id="orderSearchResults" class="order-search-results"></div>
+      </div>
+
+      <!-- Order Cart -->
+      <div class="card">
+        <div class="section-title">
+          <span>🛒 Order Items</span>
+          <button class="btn btn-danger btn-sm" onclick="clearCart()">Clear</button>
+        </div>
+        <div id="cartList"></div>
+
+        <div class="summary-box">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Discount (%)</label>
+              <input type="number" id="ordDiscount" value="0" min="0" max="100" oninput="renderCart()" />
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:6px; padding-top:10px;">
+              <label style="display:flex; align-items:center; gap:6px; margin:0; color:var(--text);">
+                <input type="checkbox" id="ordGst" checked onchange="renderCart()" style="width:auto;" /> Include 18% GST
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; margin:0; color:var(--text);">
+                <input type="checkbox" id="ordDeduct" checked style="width:auto;" /> Auto-deduct from Stock
+              </label>
+            </div>
+          </div>
+
+          <div class="summary-line"><span>Subtotal</span><strong id="sumSub">₹0.00</strong></div>
+          <div class="summary-line"><span>Discount</span><span id="sumDisc">- ₹0.00</span></div>
+          <div class="summary-line"><span>GST (18%)</span><span id="sumGst">₹0.00</span></div>
+          <div class="summary-total"><span>Grand Total</span><span id="sumTotal">₹0.00</span></div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveOrder()">💾 Save Order</button>
+          <button class="btn btn-success" style="flex:1;" onclick="shareCurrentOrderWhatsApp()">📲 WhatsApp</button>
+          <button class="btn btn-accent" style="flex:1;" onclick="printCurrentOrder()">🖨️ PDF Slip</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ALL ORDERS HISTORY -->
+    <section id="tab-history" class="tab-section">
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiTotalOrders">0</div>
+          <div class="kpi-lbl">Total Orders</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiTotalValue">₹0</div>
+          <div class="kpi-lbl">Order Value</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiActiveUsers">0</div>
+          <div class="kpi-lbl">Users Ordered</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📋 All Team Order History</span>
+          <button class="btn btn-light btn-sm" onclick="syncAllFromCloud(true)">🔄 Refresh</button>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="historySearch" placeholder="🔍 Search dealer, order ID, product, user..." oninput="renderHistory()" />
+          <select id="historyUserFilter" onchange="renderHistory()">
+            <option value="All">👥 All Users</option>
+          </select>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- TAB 5: ALL USERS / TEAM -->
+    <section id="tab-users" class="tab-section">
+      <div class="card">
+        <div class="section-title">
+          <span>👥 All Registered Users</span>
+          <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">
+          Every salesperson's orders are stored centrally and linked to their profile. Connect <b>Cloud Sync</b> to share orders live across multiple phones.
+        </p>
+        <div class="row">
+          <button class="btn btn-water btn-sm" onclick="openModal('cloudModal')">☁️ Cloud Sync Setup</button>
+          <button class="btn btn-outline btn-sm" onclick="exportTeamData()">💾 Full Backup (JSON)</button>
+          <label class="btn btn-light btn-sm" style="margin:0; cursor:pointer;">
+            📂 Restore / Merge Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importTeamData(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="usersList"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav (5 Tabs) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-catalogs" onclick="switchTab('catalogs', this)">
+      <span class="ico">📚</span><span>Catalogs</span>
+    </button>
+    <button class="nav-btn" id="nav-stock" onclick="switchTab('stock', this)">
+      <span class="ico">📦</span><span>Stock</span>
+    </button>
+    <button class="nav-btn" id="nav-order" onclick="switchTab('order', this)">
+      <span class="ico">🧾</span><span>Order</span>
+      <span id="cartBadge" class="cart-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history', this)">
+      <span class="ico">📋</span><span>History</span>
+    </button>
+    <button class="nav-btn" id="nav-users" onclick="switchTab('users', this)">
+      <span class="ico">👥</span><span>Users</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: User Sign-In / Switch / Add -->
+  <div id="userModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="userModalTitle">👤 Sign In / Select User</h3>
+        <button class="icon-btn" onclick="closeModal('userModal')">✕</button>
+      </div>
+      <div id="existingUsersPicker" style="margin-bottom:12px;"></div>
+      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <strong style="font-size:13px; color:var(--navy);">Register New User</strong>
+        <div>
+          <label>Full Name *</label>
+          <input type="text" id="newUserName" placeholder="e.g., Swapan Das" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Phone Number *</label>
+            <input type="tel" id="newUserPhone" placeholder="e.g., 98XXXXXXXX" />
+          </div>
+          <div>
+            <label>Role</label>
+            <select id="newUserRole">
+              <option value="Salesperson">Salesperson</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="registerAndLoginUser()">Save &amp; Use This Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cloud Sync Setup -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>☁️ Multi-Phone Cloud Sync</h3>
+        <button class="icon-btn" onclick="closeModal('cloudModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-top:0; line-height:1.45;">
+        To automatically store and show all orders &amp; users across multiple phones in real time, connect a free <strong>Firebase Realtime Database</strong> URL:
+      </p>
+      <ol style="font-size:12px; color:var(--text); padding-left:18px; line-height:1.5; margin-top:0;">
+        <li>Go to <b>console.firebase.google.com</b> → Create Project → <b>Build → Realtime Database</b>.</li>
+        <li>Click <b>Create Database</b> → choose <b>Start in test mode</b>.</li>
+        <li>Copy your database URL (example: <code>https://mahi-tiles-default-rtdb.firebaseio.com</code>) and paste it below.</li>
+      </ol>
+      <div style="margin-bottom:10px;">
+        <label>Firebase Realtime Database URL</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveCloudUrl()">Save &amp; Sync Now</button>
+        <button class="btn btn-danger btn-sm" onclick="disconnectCloud()">Disconnect</button>
+      </div>
+      <div id="teamInviteWrap" style="display:none; background:#F0F6FF; border:1px solid #BFDBFE; border-radius:10px; padding:10px;">
+        <label style="color:var(--navy);">Share 1-Tap Team Auto-Connect Link (WhatsApp)</label>
+        <input type="text" id="teamInviteLink" readonly style="font-size:11.5px; margin-bottom:6px;" />
+        <button class="btn btn-success btn-sm btn-block" onclick="shareInviteLinkWhatsApp()">📲 Share Team Link on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Upload Catalog -->
+  <div id="uploadCatalogModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Upload Tiles / Sanitary Catalog</h3>
+        <button class="icon-btn" onclick="closeModal('uploadCatalogModal')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label>Catalog Type</label>
+          <select id="upCatType" onchange="updateSubOptions()">
+            <option value="Tiles">Tiles Catalog</option>
+            <option value="Sanitaryware">Sanitaryware Catalog</option>
+          </select>
+        </div>
+        <div>
+          <label id="upCatSubLabel">Tile Size</label>
+          <select id="upCatSub" onchange="toggleCustomSize()"></select>
+        </div>
+        <div id="customSizeWrap" style="display:none;">
+          <label>Custom Size / Category</label>
+          <input type="text" id="upCatCustomSub" placeholder="e.g., 600x1200 mm Glossy" />
+        </div>
+        <div>
+          <label>Catalog Title *</label>
+          <input type="text" id="upCatTitle" placeholder="e.g., Glossy Wall Tiles 12x18 Collection" />
+        </div>
+        <div>
+          <label>Select PDF or Image File *</label>
+          <input type="file" id="upCatFile" accept=".pdf,image/*" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveCatalogUpload()">Save Catalog Offline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Column Mapper for Excel/CSV -->
+  <div id="mapperModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Map Stock File Columns</h3>
+        <button class="icon-btn" onclick="closeModal('mapperModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Match your Excel/CSV columns so Mahi International can import your stock accurately:</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div><label>Product / Item Name *</label><select id="mapName"></select></div>
+        <div><label>SKU / Code</label><select id="mapSku"></select></div>
+        <div><label>Category (Tiles / Sanitaryware)</label><select id="mapCat"></select></div>
+        <div><label>Size</label><select id="mapSize"></select></div>
+        <div><label>Stock Quantity *</label><select id="mapQty"></select></div>
+        <div><label>Unit (Pcs / Box / Fit / Sqft / Bundle / Kgs / Bags / CBB)</label><select id="mapUnit"></select></div>
+        <div><label>Dealer Rate (₹) *</label><select id="mapRate"></select></div>
+        <button class="btn btn-primary btn-block" onclick="confirmColumnMapping()">Import Stock Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Edit / Add Stock Item -->
+  <div id="editStockModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="editStockTitle">Edit Stock Item</h3>
+        <button class="icon-btn" onclick="closeModal('editStockModal')">✕</button>
+      </div>
+      <input type="hidden" id="editStockId" />
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div><label>Product Name *</label><input type="text" id="esName" /></div>
+        <div class="grid-2">
+          <div><label>SKU / Code</label><input type="text" id="esSku" /></div>
+          <div>
+            <label>Category</label>
+            <select id="esCat">
+              <option value="Tiles">Tiles</option>
+              <option value="Sanitaryware">Sanitaryware</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Size</label><input type="text" id="esSize" placeholder="e.g., 2x4 ft" /></div>
+          <div>
+            <label>Default Unit</label>
+            <select id="esUnit" class="unit-select"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Available Qty</label><input type="number" id="esQty" min="0" /></div>
+          <div><label>Dealer Rate (₹)</label><input type="number" id="esRate" min="0" step="0.01" /></div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveStockItemEdit()">Save Stock Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Manual Custom Order Item -->
+  <div id="manualItemModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add Custom Product to Order</h3>
+        <button class="icon-btn" onclick="closeModal('manualItemModal')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div><label>Product Name / Design *</label><input type="text" id="miName" placeholder="e.g., Statuario White 2x4 ft" /></div>
+        <div class="grid-2">
+          <div><label>Size / Spec</label><input type="text" id="miSize" placeholder="e.g., 2x4 ft" /></div>
+          <div>
+            <label>Unit</label>
+            <select id="miUnit" class="unit-select"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Quantity</label><input type="number" id="miQty" value="1" min="1" /></div>
+          <div><label>Rate (₹)</label><input type="number" id="miRate" value="0" min="0" step="0.01" /></div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="addManualItemToOrder()">Add to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Order from Dealer Presenter -->
+  <div id="presentOrderModal" class="modal-backdrop" style="z-index:95;">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>+ Add to Dealer Order</h3>
+        <button class="icon-btn" onclick="closeModal('presentOrderModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Pick from uploaded stock or type the design name shown on this catalog page:</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div>
+          <label>Select from Stock (Optional)</label>
+          <select id="poStockSelect" onchange="fillFromPresenterStock()"></select>
+        </div>
+        <div><label>Product / Design Name *</label><input type="text" id="poName" /></div>
+        <div class="grid-2">
+          <div><label>Size</label><input type="text" id="poSize" /></div>
+          <div>
+            <label>Unit</label>
+            <select id="poUnit" class="unit-select"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Qty</label><input type="number" id="poQty" value="1" min="1" /></div>
+          <div><label>Rate (₹)</label><input type="number" id="poRate" value="0" min="0" step="0.01" /></div>
+        </div>
+        <button class="btn btn-accent btn-block" onclick="confirmPresenterAdd()">Add to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Logo Upload -->
+  <div id="logoModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Mahi International Logo</h3>
+        <button class="icon-btn" onclick="closeModal('logoModal')">✕</button>
+      </div>
+      <div style="text-align:center; margin-bottom:12px;">
+        <img id="modalLogoPreview" src="logo.png" alt="Logo Preview" style="max-height:110px; max-width:100%; object-fit:contain; border:1px solid var(--border); padding:8px; border-radius:10px;" />
+      </div>
+      <label>Upload Custom Logo (PNG / JPG)</label>
+      <input type="file" accept="image/*" onchange="uploadCustomLogo(event)" style="margin-bottom:10px;" />
+      <button class="btn btn-light btn-block" onclick="resetCustomLogo()">Reset to Default Mahi International Logo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Install / APK -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Install Mahi International App</h3>
+        <button class="icon-btn" onclick="closeModal('installModal')">✕</button>
+      </div>
+      <p style="font-size:13px; line-height:1.5; margin-top:0;">
+        <strong>On Android (Chrome):</strong> Tap the <strong>⋮</strong> menu in the top-right corner and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.
+      </p>
+      <p style="font-size:13px; line-height:1.5;">
+        <strong>On iPhone (Safari):</strong> Tap the <strong>Share</strong> icon and choose <strong>Add to Home Screen</strong>.
+      </p>
+      <p style="font-size:12px; color:var(--muted);">
+        All PDF catalogs, stock files, users, and orders work offline and automatically sync across phones once Cloud Sync is connected.
+      </p>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN DEALER PRESENTER -->
+  <div id="presenter" class="presenter">
+    <div class="presenter-bar">
+      <div class="presenter-brand">
+        <img id="presenterLogo" src="logo.png" alt="Mahi" />
+        <div class="presenter-title" id="presenterTitle">Catalog Presentation</div>
+      </div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <button class="btn btn-accent btn-sm" onclick="openPresenterOrderModal()">+ Add to Order</button>
+        <button class="btn btn-light btn-sm" onclick="closePresenter()">✕ Close</button>
+      </div>
+    </div>
+    <div class="presenter-stage" id="presenterStage">
+      <canvas id="pdfCanvas" style="display:none;"></canvas>
+      <img id="imgPreview" style="display:none; max-width:100%; max-height:100%;" alt="Catalog Image" />
+    </div>
+    <div class="presenter-controls" id="presenterControls">
+      <div class="row" id="pdfNavControls">
+        <button class="btn btn-light btn-sm" onclick="changePdfPage(-1)">◀ Prev</button>
+        <span id="pdfPageInfo" style="font-size:13px; font-weight:700;">Page 1 / 1</span>
+        <button class="btn btn-light btn-sm" onclick="changePdfPage(1)">Next ▶</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-light btn-sm" onclick="zoomPresenter(-0.2)">➖</button>
+        <button class="btn btn-light btn-sm" onclick="resetZoomPresenter()">Fit</button>
+        <button class="btn btn-light btn-sm" onclick="zoomPresenter(0.2)">➕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT AREA -->
+  <div id="printArea"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const UNITS = ['Pcs', 'Box', 'Fit', 'Sqft', 'Bundle', 'Kgs', 'Bags', 'CBB'];
+    const TILE_SIZES = ['12x18 in', '12x24 in', '2x2 ft', '2x4 ft', '800x1600 mm', '1200x1800 mm', 'Custom'];
+    const SANITARY_CATS = ['Basins', 'Water Closets', 'Faucets', 'Showers', 'Accessories', 'Full Catalog', 'Custom'];
+
+    function buildUnitOptionsHtml(selected) {
+      const cleanSel = String(selected || 'Box').trim() || 'Box';
+      const list = UNITS.includes(cleanSel) ? UNITS : [...UNITS, cleanSel];
+      return list.map(u => `<option value="${escapeHtml(u)}" ${u === cleanSel ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('');
+    }
+
+    function populateStaticUnitSelects() {
+      document.querySelectorAll('.unit-select').forEach(el => {
+        el.innerHTML = buildUnitOptionsHtml(el.value || 'Box');
+      });
+    }
+
+    // IndexedDB Wrapper
+    let db;
+    const DB_NAME = 'MahiInternationalDB';
+    const DB_VERSION = 1;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('catalogs')) d.createObjectStore('catalogs', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv', { keyPath: 'key' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e);
+      });
+    }
+
+    function dbPut(store, val) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = () => res();
+        tx.onerror = (e) => rej(e);
+      });
+    }
+    function dbGet(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = () => res(req.result);
+        req.onerror = (e) => rej(e);
+      });
+    }
+    function dbGetAll(store) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = (e) => rej(e);
+      });
+    }
+    function dbDelete(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res();
+        tx.onerror = (e) => rej(e);
+      });
+    }
+
+    // App State
+    let catalogs = [];
+    let stock = [];
+    let cart = [];
+    let orders = [];
+    let users = [];
+    let currentUser = null;
+    let cloudUrl = '';
+    let currentLogoSrc = 'logo.png';
+    let catTypeFilter = 'All';
+    let catSubFilter = 'All';
+
+    // Pending Excel import data
+    let pendingRows = [];
+    let pendingHeaders = [];
+
+    // Presenter State
+    let activePdfDoc = null;
+    let activePdfPage = 1;
+    let activeZoom = 1.2;
+    let activeCatalog = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const navBtn = document.getElementById('nav-' + name);
+        if (navBtn) navBtn.classList.add('active');
+      }
+      if (name === 'order') renderOrderProductSearch();
+      if (name === 'history') { renderHistoryUserDropdown(); renderHistory(); }
+      if (name === 'users') renderUsers();
+    }
+
+    // ==========================================
+    // MULTI-USER & CLOUD SYNC SYSTEM
+    // ==========================================
+    function normalizeCloudUrl(url) {
+      let u = String(url || '').trim().replace(/\/+$/, '');
+      if (u && !u.startsWith('http')) u = 'https://' + u;
+      return u;
+    }
+
+    function updateSyncUI() {
+      const statusEl = document.getElementById('syncStatusText');
+      const inviteWrap = document.getElementById('teamInviteWrap');
+      const urlInput = document.getElementById('cloudUrlInput');
+      urlInput.value = cloudUrl;
+      if (cloudUrl) {
+        statusEl.innerHTML = `<span class="sync-dot dot-cloud"></span>Cloud Sync Active (All Team Orders Live)`;
+        const base = window.location.origin + window.location.pathname;
+        const link = `${base}?sync=${encodeURIComponent(cloudUrl)}`;
+        document.getElementById('teamInviteLink').value = link;
+        inviteWrap.style.display = 'block';
+      } else {
+        statusEl.innerHTML = `<span class="sync-dot dot-local"></span>Local Device Mode (Tap ☁️ for Multi-Phone Sync)`;
+        inviteWrap.style.display = 'none';
+      }
+    }
+
+    async function saveCloudUrl() {
+      const url = normalizeCloudUrl(document.getElementById('cloudUrlInput').value);
+      if (!url || (!url.includes('firebaseio.com') && !url.includes('firebasedatabase.app'))) {
+        showToast('Enter a valid Firebase Realtime Database URL');
+        return;
+      }
+      cloudUrl = url;
+      await dbPut('kv', { key: 'cloudUrl', value: cloudUrl });
+      updateSyncUI();
+      closeModal('cloudModal');
+      await pushLocalToCloud();
+      await syncAllFromCloud(true);
+    }
+
+    async function disconnectCloud() {
+      cloudUrl = '';
+      await dbDelete('kv', 'cloudUrl');
+      updateSyncUI();
+      closeModal('cloudModal');
+      showToast('Disconnected from Cloud Sync');
+    }
+
+    function shareInviteLinkWhatsApp() {
+      const link = document.getElementById('teamInviteLink').value;
+      const text = encodeURIComponent(`*MAHI INTERNATIONAL — Team Order App*\nTap this link to open the app with live team sync already connected:\n${link}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    async function pushUserToCloud(user) {
+      if (!cloudUrl || !user) return;
+      try {
+        await fetch(`${cloudUrl}/users/${encodeURIComponent(user.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(user)
+        });
+      } catch (e) {}
+    }
+
+    async function pushOrderToCloud(order) {
+      if (!cloudUrl || !order) return;
+      try {
+        await fetch(`${cloudUrl}/orders/${encodeURIComponent(order.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+      } catch (e) {}
+    }
+
+    async function deleteOrderFromCloud(orderId) {
+      if (!cloudUrl || !orderId) return;
+      try {
+        await fetch(`${cloudUrl}/orders/${encodeURIComponent(orderId)}.json`, { method: 'DELETE' });
+      } catch (e) {}
+    }
+
+    async function pushLocalToCloud() {
+      if (!cloudUrl) return;
+      for (const u of users) await pushUserToCloud(u);
+      for (const o of orders) await pushOrderToCloud(o);
+    }
+
+    async function syncAllFromCloud(showMsg = false) {
+      if (!cloudUrl) {
+        if (showMsg) showToast('Tap ☁️ to connect Firebase Cloud Sync first');
+        return;
+      }
+      try {
+        const [uRes, oRes] = await Promise.all([
+          fetch(`${cloudUrl}/users.json`),
+          fetch(`${cloudUrl}/orders.json`)
+        ]);
+        if (uRes.ok) {
+          const uData = await uRes.json();
+          if (uData && typeof uData === 'object') {
+            const map = new Map(users.map(u => [u.id, u]));
+            Object.values(uData).forEach(cu => { if (cu && cu.id) map.set(cu.id, cu); });
+            users = Array.from(map.values());
+            await dbPut('kv', { key: 'users', value: users });
+          }
+        }
+        if (oRes.ok) {
+          const oData = await oRes.json();
+          if (oData && typeof oData === 'object') {
+            const map = new Map(orders.map(o => [o.id, o]));
+            Object.values(oData).forEach(co => { if (co && co.id) map.set(co.id, co); });
+            orders = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            await dbPut('kv', { key: 'orders', value: orders });
+          }
+        }
+        renderHistoryUserDropdown();
+        renderHistory();
+        renderUsers();
+        if (showMsg) showToast(`Synced! ${orders.length} orders, ${users.length} users`);
+      } catch (err) {
+        if (showMsg) showToast('Cloud sync failed. Check internet or Firebase rules.');
+      }
+    }
+
+    function updateActiveUserUI() {
+      const chip = document.getElementById('activeUserChip');
+      const badge = document.getElementById('orderBookingUserBadge');
+      if (currentUser) {
+        chip.textContent = `👤 ${currentUser.name}`;
+        badge.textContent = `👤 ${currentUser.name}`;
+      } else {
+        chip.textContent = `👤 Sign In`;
+        badge.textContent = `👤 Sign In Required`;
+      }
+    }
+
+    function openUserSwitchModal() {
+      document.getElementById('userModalTitle').textContent = '👤 Switch / Register User';
+      const wrap = document.getElementById('existingUsersPicker');
+      if (users.length) {
+        wrap.innerHTML = `<label style="margin-bottom:6px;">Tap an existing user to switch:</label>` +
+          `<div class="row">` +
+          users.map(u => {
+            const isMe = currentUser && currentUser.id === u.id;
+            return `<button class="btn ${isMe ? 'btn-primary' : 'btn-light'} btn-sm" onclick="selectActiveUser('${u.id}')">👤 ${escapeHtml(u.name)} ${isMe ? '✓' : ''}</button>`;
+          }).join('') + `</div>`;
+      } else {
+        wrap.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:0;">No users registered yet. Create your profile below to start booking orders.</p>`;
+      }
+      openModal('userModal');
+    }
+
+    function openAddUserModal() {
+      openUserSwitchModal();
+      document.getElementById('newUserName').focus();
+    }
+
+    async function selectActiveUser(uid) {
+      const found = users.find(u => u.id === uid);
+      if (!found) return;
+      found.lastActive = new Date().toLocaleDateString('en-IN');
+      currentUser = found;
+      await dbPut('kv', { key: 'currentUserId', value: found.id });
+      await dbPut('kv', { key: 'users', value: users });
+      pushUserToCloud(found);
+      updateActiveUserUI();
+      renderUsers();
+      closeModal('userModal');
+      showToast(`Signed in as ${found.name}`);
+    }
+
+    async function registerAndLoginUser() {
+      const name = document.getElementById('newUserName').value.trim();
+      const phone = document.getElementById('newUserPhone').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      if (!name) { showToast('Please enter user name'); return; }
+      const id = 'usr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      const user = {
+        id,
+        name,
+        phone,
+        role,
+        joinedAt: new Date().toLocaleDateString('en-IN'),
+        lastActive: new Date().toLocaleDateString('en-IN')
+      };
+      users.push(user);
+      currentUser = user;
+      await dbPut('kv', { key: 'users', value: users });
+      await dbPut('kv', { key: 'currentUserId', value: user.id });
+      pushUserToCloud(user);
+      document.getElementById('newUserName').value = '';
+      document.getElementById('newUserPhone').value = '';
+      updateActiveUserUI();
+      renderHistoryUserDropdown();
+      renderUsers();
+      closeModal('userModal');
+      showToast(`Welcome, ${user.name}!`);
+    }
+
+    function renderUsers() {
+      const el = document.getElementById('usersList');
+      if (!users.length) {
+        el.innerHTML = `<div class="card empty-state"><div class="big">👥</div><strong>No users registered yet</strong><br/>Tap <b>+ Add User</b> to register team members.</div>`;
+        return;
+      }
+      el.innerHTML = users.map(u => {
+        const userOrders = orders.filter(o => o.userId === u.id || (!o.userId && o.userName === u.name));
+        const totalAmt = userOrders.reduce((s, o) => s + (o.total || 0), 0);
+        const initials = u.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        const isMe = currentUser && currentUser.id === u.id;
+        return `<div class="user-card">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <div class="user-avatar" style="background:${isMe ? 'var(--terracotta)' : 'var(--navy)'};">${escapeHtml(initials)}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:800; color:var(--navy); font-size:14px;">
+                ${escapeHtml(u.name)} ${isMe ? '<span class="tag tag-ok">Active</span>' : ''}
+              </div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
+                <span class="tag ${u.role === 'Admin' ? 'tag-admin' : 'tag-user'}">${escapeHtml(u.role || 'Salesperson')}</span>
+                ${u.phone ? ` • 📞 ${escapeHtml(u.phone)}` : ''}
+              </div>
+              <div style="font-size:12px; color:var(--text); margin-top:4px;">
+                <b>${userOrders.length}</b> Order(s) • Total: <b style="color:var(--terracotta);">₹${totalAmt.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</b>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
+            <button class="btn btn-primary btn-xs" onclick="viewUserOrders('${u.id}')">📋 Orders</button>
+            ${!isMe ? `<button class="btn btn-light btn-xs" onclick="selectActiveUser('${u.id}')">Switch</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function viewUserOrders(uid) {
+      switchTab('history');
+      renderHistoryUserDropdown();
+      document.getElementById('historyUserFilter').value = uid;
+      renderHistory();
+    }
+
+    // Full Backup & Safe Merge Restore (Stock + Orders + Users + Logo)
+    function exportTeamData() {
+      const payload = {
+        app: 'MahiInternational',
+        version: 'v3',
+        exportedAt: new Date().toISOString(),
+        users,
+        orders,
+        stock,
+        customLogo: currentLogoSrc !== 'logo.png' ? currentLogoSrc : null
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Mahi_International_Full_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Full Backup (Stock, Orders & Users) saved!');
+    }
+
+    function importTeamData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.users)) {
+            const uMap = new Map(users.map(u => [u.id, u]));
+            data.users.forEach(u => { if (u && u.id) uMap.set(u.id, u); });
+            users = Array.from(uMap.values());
+            await dbPut('kv', { key: 'users', value: users });
+          }
+          if (Array.isArray(data.orders)) {
+            const oMap = new Map(orders.map(o => [o.id, o]));
+            data.orders.forEach(o => { if (o && o.id) oMap.set(o.id, o); });
+            orders = Array.from(oMap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            await dbPut('kv', { key: 'orders', value: orders });
+          }
+          if (Array.isArray(data.stock) && data.stock.length) {
+            const sMap = new Map(stock.map(s => [s.id, s]));
+            data.stock.forEach(s => { if (s && s.id) sMap.set(s.id, s); });
+            stock = Array.from(sMap.values());
+            await dbPut('kv', { key: 'stock', value: stock });
+          }
+          if (data.customLogo) {
+            await dbPut('kv', { key: 'customLogo', value: data.customLogo });
+            applyLogo(data.customLogo);
+          }
+          renderStock();
+          renderOrderProductSearch();
+          renderHistoryUserDropdown();
+          renderHistory();
+          renderUsers();
+          showToast('Backup merged safely — old data kept intact!');
+        } catch (err) {
+          showToast('Invalid backup file');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // LOGO MANAGEMENT
+    // ==========================================
+    function applyLogo(src) {
+      currentLogoSrc = src || 'logo.png';
+      document.getElementById('headerLogo').src = currentLogoSrc;
+      document.getElementById('modalLogoPreview').src = currentLogoSrc;
+      document.getElementById('presenterLogo').src = currentLogoSrc;
+    }
+
+    function uploadCustomLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await dbPut('kv', { key: 'customLogo', value: reader.result });
+        applyLogo(reader.result);
+        showToast('Custom logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function resetCustomLogo() {
+      await dbDelete('kv', 'customLogo');
+      applyLogo('logo.png');
+      showToast('Reset to default Mahi International logo');
+    }
+
+    // ==========================================
+    // CATALOGS & DEALER PRESENTER
+    // ==========================================
+    function updateSubOptions() {
+      const type = document.getElementById('upCatType').value;
+      const sel = document.getElementById('upCatSub');
+      const lbl = document.getElementById('upCatSubLabel');
+      const list = type === 'Tiles' ? TILE_SIZES : SANITARY_CATS;
+      lbl.textContent = type === 'Tiles' ? 'Tile Size' : 'Sanitaryware Category';
+      sel.innerHTML = list.map(x => `<option value="${x}">${x}</option>`).join('');
+      toggleCustomSize();
+    }
+
+    function toggleCustomSize() {
+      const val = document.getElementById('upCatSub').value;
+      document.getElementById('customSizeWrap').style.display = val === 'Custom' ? 'block' : 'none';
+    }
+
+    async function saveCatalogUpload() {
+      const type = document.getElementById('upCatType').value;
+      let sub = document.getElementById('upCatSub').value;
+      if (sub === 'Custom') sub = document.getElementById('upCatCustomSub').value.trim() || 'Custom';
+      const title = document.getElementById('upCatTitle').value.trim();
+      const fileInput = document.getElementById('upCatFile');
+      const file = fileInput.files[0];
+      if (!title || !file) { showToast('Enter title and select PDF/Image'); return; }
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const buffer = await file.arrayBuffer();
+      const item = {
+        id: 'cat_' + Date.now(),
+        type, sub, title,
+        fileName: file.name,
+        mime: isPdf ? 'application/pdf' : (file.type || 'image/jpeg'),
+        isPdf,
+        sizeMB: (file.size / (1024 * 1024)).toFixed(2),
+        data: buffer,
+        createdAt: new Date().toLocaleDateString()
+      };
+      await dbPut('catalogs', item);
+      catalogs.unshift(item);
+      document.getElementById('upCatTitle').value = '';
+      document.getElementById('upCatCustomSub').value = '';
+      fileInput.value = '';
+      closeModal('uploadCatalogModal');
+      renderSubPills();
+      renderCatalogs();
+      showToast('Catalog saved offline!');
+    }
+
+    function setCatFilter(type, btn) {
+      catTypeFilter = type;
+      catSubFilter = 'All';
+      document.querySelectorAll('#catTypePills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderSubPills();
+      renderCatalogs();
+    }
+
+    function renderSubPills() {
+      const wrap = document.getElementById('catSubPills');
+      const subs = new Set(['All']);
+      catalogs.forEach(c => { if (catTypeFilter === 'All' || c.type === catTypeFilter) subs.add(c.sub); });
+      if (subs.size <= 1) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = Array.from(subs).map(s =>
+        `<button class="pill ${catSubFilter === s ? 'active' : ''}" onclick="setCatSubFilter('${s.replace(/'/g, "\\'")}')">${s}</button>`
+      ).join('');
+    }
+
+    function setCatSubFilter(sub) { catSubFilter = sub; renderSubPills(); renderCatalogs(); }
+
+    function renderCatalogs() {
+      const q = document.getElementById('catSearch').value.trim().toLowerCase();
+      const filtered = catalogs.filter(c => {
+        if (catTypeFilter !== 'All' && c.type !== catTypeFilter) return false;
+        if (catSubFilter !== 'All' && c.sub !== catSubFilter) return false;
+        if (q && !(c.title.toLowerCase().includes(q) || c.sub.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const el = document.getElementById('catalogList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">
+          <div class="big">📚</div>
+          <strong>No catalogs uploaded yet</strong><br/>
+          Tap <b>+ Upload Catalog</b> to add your Tiles &amp; Sanitaryware PDFs or images.
+        </div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(c => {
+        let thumbHtml = `<div class="pdf-badge">📄<span>PDF CATALOG</span></div>`;
+        if (!c.isPdf) {
+          const blobUrl = URL.createObjectURL(new Blob([c.data], { type: c.mime }));
+          thumbHtml = `<img src="${blobUrl}" alt="${escapeHtml(c.title)}" />`;
+        }
+        return `<div class="catalog-card">
+          <div class="catalog-thumb">${thumbHtml}</div>
+          <div class="catalog-body">
+            <div class="row" style="gap:5px;">
+              <span class="tag ${c.type === 'Tiles' ? 'tag-tiles' : 'tag-sanitary'}">${c.type}</span>
+              <span class="tag tag-size">${escapeHtml(c.sub)}</span>
+            </div>
+            <div class="catalog-name">${escapeHtml(c.title)}</div>
+            <div class="catalog-meta">${escapeHtml(c.fileName)} • ${c.sizeMB} MB</div>
+            <div class="catalog-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openPresenter('${c.id}')">👁️ Present</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCatalog('${c.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function deleteCatalog(id) {
+      if (!confirm('Delete this catalog from device?')) return;
+      await dbDelete('catalogs', id);
+      catalogs = catalogs.filter(c => c.id !== id);
+      renderSubPills();
+      renderCatalogs();
+      showToast('Catalog deleted');
+    }
+
+    async function openPresenter(id) {
+      const cat = catalogs.find(c => c.id === id);
+      if (!cat) return;
+      activeCatalog = cat;
+      document.getElementById('presenterTitle').textContent = `${cat.title} (${cat.sub})`;
+      document.getElementById('presenter').classList.add('open');
+      const canvas = document.getElementById('pdfCanvas');
+      const img = document.getElementById('imgPreview');
+      const nav = document.getElementById('pdfNavControls');
+
+      if (cat.isPdf) {
+        img.style.display = 'none';
+        canvas.style.display = 'block';
+        nav.style.display = 'flex';
+        activeZoom = window.innerWidth < 600 ? 1.0 : 1.3;
+        try {
+          const copy = cat.data.slice(0);
+          activePdfDoc = await pdfjsLib.getDocument({ data: copy }).promise;
+          activePdfPage = 1;
+          renderPdfPage();
+        } catch (err) { showToast('Could not render PDF'); }
+      } else {
+        activePdfDoc = null;
+        canvas.style.display = 'none';
+        nav.style.display = 'none';
+        img.style.display = 'block';
+        activeZoom = 1.0;
+        img.style.transform = 'scale(1)';
+        img.src = URL.createObjectURL(new Blob([cat.data], { type: cat.mime }));
+      }
+    }
+
+    async function renderPdfPage() {
+      if (!activePdfDoc) return;
+      const page = await activePdfDoc.getPage(activePdfPage);
+      const viewport = page.getViewport({ scale: activeZoom });
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      document.getElementById('pdfPageInfo').textContent = `Page ${activePdfPage} / ${activePdfDoc.numPages}`;
+    }
+
+    function changePdfPage(delta) {
+      if (!activePdfDoc) return;
+      const next = activePdfPage + delta;
+      if (next >= 1 && next <= activePdfDoc.numPages) { activePdfPage = next; renderPdfPage(); }
+    }
+    function zoomPresenter(delta) {
+      activeZoom = Math.max(0.5, Math.min(3.0, activeZoom + delta));
+      if (activePdfDoc) renderPdfPage();
+      else document.getElementById('imgPreview').style.transform = `scale(${activeZoom})`;
+    }
+    function resetZoomPresenter() {
+      activeZoom = activePdfDoc ? (window.innerWidth < 600 ? 1.0 : 1.3) : 1.0;
+      if (activePdfDoc) renderPdfPage();
+      else document.getElementById('imgPreview').style.transform = 'scale(1)';
+    }
+    function closePresenter() { document.getElementById('presenter').classList.remove('open'); activePdfDoc = null; }
+
+    function openPresenterOrderModal() {
+      const sel = document.getElementById('poStockSelect');
+      sel.innerHTML = `<option value="">-- Type custom or pick from stock --</option>` +
+        stock.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.size)}) — Stock: ${s.qty} ${escapeHtml(s.unit)} — ₹${s.rate}</option>`).join('');
+      document.getElementById('poName').value = activeCatalog ? `${activeCatalog.title} - Page ${activePdfPage}` : '';
+      document.getElementById('poSize').value = activeCatalog ? activeCatalog.sub : '';
+      document.getElementById('poUnit').innerHTML = buildUnitOptionsHtml(activeCatalog && activeCatalog.type === 'Sanitaryware' ? 'Pcs' : 'Box');
+      document.getElementById('poQty').value = 1;
+      document.getElementById('poRate').value = 0;
+      openModal('presentOrderModal');
+    }
+
+    function fillFromPresenterStock() {
+      const id = document.getElementById('poStockSelect').value;
+      const s = stock.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('poName').value = s.name;
+      document.getElementById('poSize').value = s.size;
+      document.getElementById('poUnit').innerHTML = buildUnitOptionsHtml(s.unit);
+      document.getElementById('poRate').value = s.rate;
+    }
+
+    function confirmPresenterAdd() {
+      const stockId = document.getElementById('poStockSelect').value || null;
+      const name = document.getElementById('poName').value.trim();
+      const size = document.getElementById('poSize').value.trim();
+      const unit = document.getElementById('poUnit').value || 'Box';
+      const qty = Math.max(1, Number(document.getElementById('poQty').value) || 1);
+      const rate = Math.max(0, Number(document.getElementById('poRate').value) || 0);
+      if (!name) { showToast('Enter product name'); return; }
+      addToCart({ stockId, name, size, unit, qty, rate });
+      closeModal('presentOrderModal');
+      showToast('Added to Dealer Order!');
+    }
+
+    // ==========================================
+    // STOCK MANAGEMENT
+    // ==========================================
+    async function saveStockToDB() {
+      await dbPut('kv', { key: 'stock', value: stock });
+      renderStock();
+      renderOrderProductSearch();
+    }
+
+    function handleStockFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) { showToast('Stock file is empty'); return; }
+          const headers = Object.keys(rows[0]);
+          const auto = autoDetectColumns(headers);
+          if (auto.name && auto.qty && auto.rate) {
+            importMappedStock(rows, auto);
+            showToast(`Imported ${rows.length} stock items!`);
+          } else {
+            pendingRows = rows;
+            pendingHeaders = headers;
+            openMapperModal(headers, auto);
+          }
+        } catch (err) { showToast('Error reading Excel/CSV file'); }
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function autoDetectColumns(headers) {
+      const find = (patterns) => headers.find(h => patterns.some(p => h.toLowerCase().includes(p))) || '';
+      return {
+        name: find(['product', 'item', 'design', 'name', 'description']),
+        sku: find(['sku', 'code', 'id']),
+        cat: find(['category', 'type', 'dept']),
+        size: find(['size', 'dim', 'spec']),
+        qty: find(['stock', 'qty', 'quantity', 'avail', 'boxes', 'pcs']),
+        unit: find(['unit', 'uom']),
+        rate: find(['rate', 'price', 'mrp', 'cost', 'dealer'])
+      };
+    }
+
+    function openMapperModal(headers, auto) {
+      const opts = `<option value="">-- Ignore --</option>` + headers.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      [
+        ['mapName', auto.name], ['mapSku', auto.sku], ['mapCat', auto.cat],
+        ['mapSize', auto.size], ['mapQty', auto.qty], ['mapUnit', auto.unit], ['mapRate', auto.rate]
+      ].forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        el.innerHTML = opts;
+        if (val) el.value = val;
+      });
+      openModal('mapperModal');
+    }
+
+    function confirmColumnMapping() {
+      const map = {
+        name: document.getElementById('mapName').value,
+        sku: document.getElementById('mapSku').value,
+        cat: document.getElementById('mapCat').value,
+        size: document.getElementById('mapSize').value,
+        qty: document.getElementById('mapQty').value,
+        unit: document.getElementById('mapUnit').value,
+        rate: document.getElementById('mapRate').value
+      };
+      if (!map.name || !map.qty) { showToast('Map at least Product Name & Stock Qty'); return; }
+      importMappedStock(pendingRows, map);
+      closeModal('mapperModal');
+      showToast(`Imported ${pendingRows.length} items!`);
+    }
+
+    function importMappedStock(rows, map) {
+      const imported = rows.map((r, i) => {
+        const rawCat = String(map.cat ? r[map.cat] : '').toLowerCase();
+        const cat = rawCat.includes('sanit') || rawCat.includes('faucet') || rawCat.includes('basin') ? 'Sanitaryware' : 'Tiles';
+        const rawUnit = map.unit && r[map.unit] ? String(r[map.unit]).trim() : '';
+        const matchedUnit = UNITS.find(u => u.toLowerCase() === rawUnit.toLowerCase()) || (cat === 'Tiles' ? 'Box' : 'Pcs');
+        return {
+          id: 'stk_' + Date.now() + '_' + i,
+          name: String(r[map.name] || 'Unnamed Item').trim(),
+          sku: map.sku ? String(r[map.sku] || '').trim() : '',
+          cat,
+          size: map.size ? String(r[map.size] || '').trim() : '',
+          qty: Number(String(r[map.qty] || 0).replace(/[^0-9.-]/g, '')) || 0,
+          unit: matchedUnit,
+          rate: Number(String(map.rate ? r[map.rate] : 0).replace(/[^0-9.-]/g, '')) || 0
+        };
+      }).filter(x => x.name && x.name !== 'Unnamed Item');
+      stock = imported;
+      saveStockToDB();
+    }
+
+    function downloadSampleExcel() {
+      const sample = [
+        { SKU: 'MI-TL-001', Product_Name: 'Statuario White Glossy', Category: 'Tiles', Size: '2x4 ft', Stock_Qty: 240, Unit: 'Box', Dealer_Rate: 820 },
+        { SKU: 'MI-TL-002', Product_Name: 'Moroccan Blue Elevation', Category: 'Tiles', Size: '12x18 in', Stock_Qty: 185, Unit: 'Sqft', Dealer_Rate: 48 },
+        { SKU: 'MI-TL-003', Product_Name: 'Tile Adhesive Grey 20kg', Category: 'Tiles', Size: '20 Kg', Stock_Qty: 120, Unit: 'Bags', Dealer_Rate: 360 },
+        { SKU: 'MI-SN-101', Product_Name: 'Lotus Table Top Basin', Category: 'Sanitaryware', Size: '18x14 in', Stock_Qty: 32, Unit: 'Pcs', Dealer_Rate: 2150 },
+        { SKU: 'MI-SN-102', Product_Name: 'Chrome Single Lever Mixer', Category: 'Sanitaryware', Size: 'Standard', Stock_Qty: 45, Unit: 'CBB', Dealer_Rate: 1850 }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Stock');
+      XLSX.writeFile(wb, 'Mahi_International_Stock_Template.xlsx');
+      showToast('Sample Excel template downloaded');
+    }
+
+    function loadSampleStock() {
+      stock = [
+        { id: 'stk_1', sku: 'MI-TL-001', name: 'Statuario White Glossy', cat: 'Tiles', size: '2x4 ft', qty: 240, unit: 'Box', rate: 820 },
+        { id: 'stk_2', sku: 'MI-TL-002', name: 'Moroccan Blue Elevation', cat: 'Tiles', size: '12x18 in', qty: 185, unit: 'Box', rate: 340 },
+        { id: 'stk_3', sku: 'MI-TL-003', name: 'Carving Matt Stone Grey', cat: 'Tiles', size: '800x1600 mm', qty: 18, unit: 'Sqft', rate: 85 },
+        { id: 'stk_4', sku: 'MI-AD-004', name: 'Tile Adhesive Polymer 20kg', cat: 'Tiles', size: '20 Kg', qty: 150, unit: 'Bags', rate: 360 },
+        { id: 'stk_5', sku: 'MI-SN-101', name: 'Lotus Table Top Basin', cat: 'Sanitaryware', size: '18x14 in', qty: 32, unit: 'Pcs', rate: 2150 },
+        { id: 'stk_6', sku: 'MI-SN-102', name: 'Chrome Single Lever Basin Mixer', cat: 'Sanitaryware', size: 'Standard', qty: 8, unit: 'CBB', rate: 1850 }
+      ];
+      saveStockToDB();
+      showToast('Demo stock loaded!');
+    }
+
+    function openAddStockModal() {
+      document.getElementById('editStockTitle').textContent = 'Add New Stock Item';
+      document.getElementById('editStockId').value = '';
+      document.getElementById('esName').value = '';
+      document.getElementById('esSku').value = '';
+      document.getElementById('esCat').value = 'Tiles';
+      document.getElementById('esSize').value = '';
+      document.getElementById('esUnit').innerHTML = buildUnitOptionsHtml('Box');
+      document.getElementById('esQty').value = 0;
+      document.getElementById('esRate').value = 0;
+      openModal('editStockModal');
+    }
+
+    function openEditStockModal(id) {
+      const s = stock.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('editStockTitle').textContent = 'Quick Edit Stock';
+      document.getElementById('editStockId').value = s.id;
+      document.getElementById('esName').value = s.name;
+      document.getElementById('esSku').value = s.sku;
+      document.getElementById('esCat').value = s.cat;
+      document.getElementById('esSize').value = s.size;
+      document.getElementById('esUnit').innerHTML = buildUnitOptionsHtml(s.unit);
+      document.getElementById('esQty').value = s.qty;
+      document.getElementById('esRate').value = s.rate;
+      openModal('editStockModal');
+    }
+
+    function saveStockItemEdit() {
+      const id = document.getElementById('editStockId').value;
+      const item = {
+        id: id || ('stk_' + Date.now()),
+        name: document.getElementById('esName').value.trim(),
+        sku: document.getElementById('esSku').value.trim(),
+        cat: document.getElementById('esCat').value,
+        size: document.getElementById('esSize').value.trim(),
+        unit: document.getElementById('esUnit').value || 'Box',
+        qty: Math.max(0, Number(document.getElementById('esQty').value) || 0),
+        rate: Math.max(0, Number(document.getElementById('esRate').value) || 0)
+      };
+      if (!item.name) { showToast('Enter product name'); return; }
+      if (id) {
+        const idx = stock.findIndex(x => x.id === id);
+        if (idx >= 0) stock[idx] = item;
+      } else {
+        stock.unshift(item);
+      }
+      saveStockToDB();
+      closeModal('editStockModal');
+      showToast('Stock updated');
+    }
+
+    function renderStock() {
+      const q = document.getElementById('stockSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('stockCatFilter').value;
+      document.getElementById('stockCountBadge').textContent = `${stock.length} Items`;
+      const filtered = stock.filter(s => {
+        if (cat !== 'All' && s.cat !== cat) return false;
+        if (q && !(s.name.toLowerCase().includes(q) || s.sku.toLowerCase().includes(q) || s.size.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const el = document.getElementById('stockList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card empty-state"><div class="big">📦</div><strong>No stock items found</strong><br/>Upload your Excel/CSV stock sheet or tap <b>Demo Stock</b>.</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(s => {
+        const badgeCls = s.qty <= 0 ? 'tag-out' : (s.qty <= 20 ? 'tag-low' : 'tag-ok');
+        const badgeTxt = s.qty <= 0 ? 'Out of Stock' : `${s.qty} ${s.unit}`;
+        return `<div class="stock-item">
+          <div class="stock-info">
+            <div class="row" style="gap:5px; margin-bottom:4px;">
+              <span class="tag ${s.cat === 'Tiles' ? 'tag-tiles' : 'tag-sanitary'}">${s.cat}</span>
+              ${s.size ? `<span class="tag tag-size">${escapeHtml(s.size)}</span>` : ''}
+              <span class="tag ${badgeCls}">${escapeHtml(badgeTxt)}</span>
+            </div>
+            <div class="stock-title">${escapeHtml(s.name)}</div>
+            <div class="stock-sub">${s.sku ? `SKU: ${escapeHtml(s.sku)} • ` : ''}Dealer Rate: <b>₹${s.rate.toFixed(2)}</b> / ${escapeHtml(s.unit)}</div>
+          </div>
+          <div class="stock-right">
+            <button class="btn btn-primary btn-sm" onclick="quickAddStockToOrder('${s.id}')">+ Order</button>
+            <button class="btn btn-light btn-sm" onclick="openEditStockModal('${s.id}')">✏️ Edit</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==========================================
+    // ORDER SECTION: LIVE SEARCH + 8 UNITS + CART
+    // ==========================================
+    function renderOrderProductSearch() {
+      const q = document.getElementById('orderProductSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('orderProductCatFilter').value;
+      const el = document.getElementById('orderSearchResults');
+
+      if (!stock.length) {
+        el.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:10px;">
+          No stock file uploaded yet. Upload Excel/CSV in <b>Stock</b> tab or tap <b>+ Custom Item</b> above.
+        </div>`;
+        return;
+      }
+
+      const filtered = stock.filter(s => {
+        if (cat !== 'All' && s.cat !== cat) return false;
+        if (q && !(s.name.toLowerCase().includes(q) || s.sku.toLowerCase().includes(q) || s.size.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        el.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:10px;">No matching products found for "${escapeHtml(q)}".</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.slice(0, 30).map(s => {
+        const badgeCls = s.qty <= 0 ? 'tag-out' : (s.qty <= 20 ? 'tag-low' : 'tag-ok');
+        return `<div class="picker-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+            <div>
+              <strong style="font-size:13px; color:var(--navy);">${escapeHtml(s.name)}</strong>
+              <div style="font-size:11px; color:var(--muted);">
+                ${s.sku ? `${escapeHtml(s.sku)} • ` : ''}${s.size ? `${escapeHtml(s.size)} • ` : ''}₹${s.rate.toFixed(2)}
+              </div>
+            </div>
+            <span class="tag ${badgeCls}">${s.qty} ${escapeHtml(s.unit)}</span>
+          </div>
+          <div class="picker-controls">
+            <input type="number" id="pickQty_${s.id}" value="1" min="1" placeholder="Qty" />
+            <select id="pickUnit_${s.id}">${buildUnitOptionsHtml(s.unit)}</select>
+            <button class="btn btn-primary btn-sm" onclick="addPickedProduct('${s.id}')">+ Add</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addPickedProduct(id) {
+      const s = stock.find(x => x.id === id);
+      if (!s) return;
+      const qty = Math.max(1, Number(document.getElementById(`pickQty_${id}`).value) || 1);
+      const unit = document.getElementById(`pickUnit_${id}`).value || s.unit || 'Box';
+      addToCart({ stockId: s.id, name: s.name, size: s.size, unit, qty, rate: s.rate });
+      showToast(`Added ${qty} ${unit} of "${s.name}"`);
+    }
+
+    function quickAddStockToOrder(id) {
+      const s = stock.find(x => x.id === id);
+      if (!s) return;
+      addToCart({ stockId: s.id, name: s.name, size: s.size, unit: s.unit || 'Box', qty: 1, rate: s.rate });
+      showToast(`Added "${s.name}" to Order`);
+    }
+
+    function addManualItemToOrder() {
+      const name = document.getElementById('miName').value.trim();
+      const size = document.getElementById('miSize').value.trim();
+      const unit = document.getElementById('miUnit').value || 'Box';
+      const qty = Math.max(1, Number(document.getElementById('miQty').value) || 1);
+      const rate = Math.max(0, Number(document.getElementById('miRate').value) || 0);
+      if (!name) { showToast('Enter product name'); return; }
+      addToCart({ stockId: null, name, size, unit, qty, rate });
+      document.getElementById('miName').value = '';
+      closeModal('manualItemModal');
+      showToast('Custom item added');
+    }
+
+    function addToCart(item) {
+      const existing = cart.find(c =>
+        ((item.stockId && c.stockId === item.stockId) || (!item.stockId && c.name === item.name && c.size === item.size)) &&
+        c.unit === item.unit
+      );
+      if (existing) existing.qty += item.qty;
+      else cart.push({ ...item, cid: 'ci_' + Date.now() + Math.random() });
+      renderCart();
+    }
+
+    function updateCartItem(cid, field, val) {
+      const item = cart.find(c => c.cid === cid);
+      if (!item) return;
+      item[field] = (field === 'unit') ? val : Math.max(0, Number(val) || 0);
+      renderCart();
+    }
+
+    function removeCartItem(cid) { cart = cart.filter(c => c.cid !== cid); renderCart(); }
+    function clearCart() { if (cart.length && !confirm('Clear all items from current order?')) return; cart = []; renderCart(); }
+
+    function calcTotals() {
+      const subtotal = cart.reduce((sum, i) => sum + (i.qty * i.rate), 0);
+      const discPct = Math.max(0, Math.min(100, Number(document.getElementById('ordDiscount').value) || 0));
+      const discAmt = subtotal * (discPct / 100);
+      const taxable = subtotal - discAmt;
+      const gstOn = document.getElementById('ordGst').checked;
+      const gstAmt = gstOn ? taxable * 0.18 : 0;
+      const total = taxable + gstAmt;
+      return { subtotal, discPct, discAmt, gstOn, gstAmt, total };
+    }
+
+    function renderCart() {
+      const badge = document.getElementById('cartBadge');
+      badge.style.display = cart.length ? 'flex' : 'none';
+      badge.textContent = cart.length;
+
+      const el = document.getElementById('cartList');
+      if (!cart.length) {
+        el.innerHTML = `<div class="empty-state" style="padding:14px;">No items in order yet. Search above or add from Catalog Showcase.</div>`;
+      } else {
+        el.innerHTML = cart.map(i => {
+          const stk = i.stockId ? stock.find(s => s.id === i.stockId) : null;
+          const warn = stk && i.qty > stk.qty ? `<div style="color:var(--danger); font-size:11px; font-weight:700; margin-top:4px;">⚠️ Exceeds available stock (${stk.qty} ${stk.unit})</div>` : '';
+          return `<div class="order-item-row">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <strong style="font-size:13px; color:var(--navy);">${escapeHtml(i.name)}</strong>
+                ${i.size ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(i.size)}</div>` : ''}
+              </div>
+              <button class="btn btn-danger btn-xs" onclick="removeCartItem('${i.cid}')">✕</button>
+            </div>
+            <div class="cart-inputs">
+              <div>
+                <label>Qty</label>
+                <input type="number" value="${i.qty}" min="1" onchange="updateCartItem('${i.cid}','qty',this.value)" />
+              </div>
+              <div>
+                <label>Unit</label>
+                <select onchange="updateCartItem('${i.cid}','unit',this.value)">${buildUnitOptionsHtml(i.unit)}</select>
+              </div>
+              <div>
+                <label>Rate (₹)</label>
+                <input type="number" value="${i.rate}" min="0" step="0.01" onchange="updateCartItem('${i.cid}','rate',this.value)" />
+              </div>
+              <div style="text-align:right; font-weight:800; color:var(--navy); padding-bottom:8px; font-size:13px;">
+                ₹${(i.qty * i.rate).toFixed(2)}
+              </div>
+            </div>
+            ${warn}
+          </div>`;
+        }).join('');
+      }
+
+      const t = calcTotals();
+      document.getElementById('sumSub').textContent = `₹${t.subtotal.toFixed(2)}`;
+      document.getElementById('sumDisc').textContent = `- ₹${t.discAmt.toFixed(2)}`;
+      document.getElementById('sumGst').textContent = `₹${t.gstAmt.toFixed(2)}`;
+      document.getElementById('sumTotal').textContent = `₹${t.total.toFixed(2)}`;
+    }
+
+    function buildOrderObject() {
+      if (!currentUser) {
+        showToast('Please sign in / select your user name first');
+        openUserSwitchModal();
+        return null;
+      }
+      const dealer = document.getElementById('ordDealer').value.trim();
+      if (!dealer) { showToast('Please enter Dealer / Party Name'); return null; }
+      if (!cart.length) { showToast('Please add at least one product'); return null; }
+      const t = calcTotals();
+      return {
+        id: 'MI-' + String(Date.now()).slice(-6),
+        ts: Date.now(),
+        date: new Date().toLocaleString('en-IN'),
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userPhone: currentUser.phone || '',
+        dealer,
+        phone: document.getElementById('ordPhone').value.trim(),
+        city: document.getElementById('ordCity').value.trim(),
+        notes: document.getElementById('ordNotes').value.trim(),
+        items: JSON.parse(JSON.stringify(cart)),
+        ...t
+      };
+    }
+
+    async function saveOrder() {
+      const ord = buildOrderObject();
+      if (!ord) return;
+      if (document.getElementById('ordDeduct').checked) {
+        ord.items.forEach(ci => {
+          if (ci.stockId) {
+            const s = stock.find(x => x.id === ci.stockId);
+            if (s) s.qty = Math.max(0, s.qty - ci.qty);
+          }
+        });
+        await saveStockToDB();
+      }
+      orders.unshift(ord);
+      await dbPut('kv', { key: 'orders', value: orders });
+      pushOrderToCloud(ord);
+
+      cart = [];
+      document.getElementById('ordDealer').value = '';
+      document.getElementById('ordPhone').value = '';
+      document.getElementById('ordCity').value = '';
+      document.getElementById('ordNotes').value = '';
+      renderCart();
+      renderHistoryUserDropdown();
+      renderHistory();
+      renderUsers();
+      showToast(`Order ${ord.id} saved by ${ord.userName}!`);
+    }
+
+    function formatOrderWhatsApp(ord) {
+      let msg = `*MAHI INTERNATIONAL*\n_Tiles & Sanitaryware_\n------------------------\n`;
+      msg += `*Order ID:* ${ord.id}\n*Date:* ${ord.date}\n*Booked By:* ${ord.userName || 'Staff'}\n*Dealer:* ${ord.dealer}\n`;
+      if (ord.city) msg += `*City:* ${ord.city}\n`;
+      msg += `------------------------\n`;
+      ord.items.forEach((it, idx) => {
+        msg += `${idx + 1}. ${it.name}${it.size ? ` (${it.size})` : ''}\n   ${it.qty} ${it.unit} × ₹${it.rate} = ₹${(it.qty * it.rate).toFixed(2)}\n`;
+      });
+      msg += `------------------------\n`;
+      msg += `Subtotal: ₹${ord.subtotal.toFixed(2)}\n`;
+      if (ord.discAmt > 0) msg += `Discount (${ord.discPct}%): -₹${ord.discAmt.toFixed(2)}\n`;
+      if (ord.gstOn) msg += `GST (18%): ₹${ord.gstAmt.toFixed(2)}\n`;
+      msg += `*Grand Total: ₹${ord.total.toFixed(2)}*\n`;
+      if (ord.notes) msg += `\nNote: ${ord.notes}`;
+      return msg;
+    }
+
+    function shareOrderWhatsApp(ord) {
+      const text = encodeURIComponent(formatOrderWhatsApp(ord));
+      const phone = (ord.phone || '').replace(/[^0-9]/g, '');
+      const url = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    function shareCurrentOrderWhatsApp() {
+      const ord = buildOrderObject();
+      if (ord) shareOrderWhatsApp(ord);
+    }
+
+    function printOrderSlip(ord) {
+      const rows = ord.items.map((it, idx) => `
+        <tr>
+          <td style="padding:8px; border:1px solid #cbd5e1;">${idx + 1}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1;"><strong>${escapeHtml(it.name)}</strong>${it.size ? `<br/><small>${escapeHtml(it.size)}</small>` : ''}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${it.qty} ${escapeHtml(it.unit)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">₹${it.rate.toFixed(2)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">₹${(it.qty * it.rate).toFixed(2)}</td>
+        </tr>`).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <div style="font-family:Segoe UI, sans-serif; max-width:760px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #14366B; padding-bottom:12px; margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="${currentLogoSrc}" style="height:64px; object-fit:contain;" />
+              <div>
+                <h2 style="margin:0; color:#14366B;">MAHI INTERNATIONAL</h2>
+                <div style="color:#C05E30; font-weight:700; font-size:12px; letter-spacing:1px;">TILES &amp; SANITARYWARE</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:13px;">
+              <div style="font-size:16px; font-weight:800; color:#14366B;">ORDER SLIP</div>
+              <div><b>Order No:</b> ${ord.id}</div>
+              <div><b>Date:</b> ${ord.date}</div>
+              <div><b>Booked By:</b> ${escapeHtml(ord.userName || 'Staff')}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px; font-size:13px;">
+            <strong>Dealer / Party:</strong> ${escapeHtml(ord.dealer)}<br/>
+            ${ord.phone ? `<strong>Phone:</strong> ${escapeHtml(ord.phone)} &nbsp; ` : ''}
+            ${ord.city ? `<strong>City:</strong> ${escapeHtml(ord.city)}` : ''}
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px;">
+            <thead>
+              <tr style="background:#14366B; color:#fff;">
+                <th style="padding:8px; border:1px solid #14366B; width:40px;">#</th>
+                <th style="padding:8px; border:1px solid #14366B; text-align:left;">Product / Size</th>
+                <th style="padding:8px; border:1px solid #14366B;">Qty &amp; Unit</th>
+                <th style="padding:8px; border:1px solid #14366B; text-align:right;">Rate</th>
+                <th style="padding:8px; border:1px solid #14366B; text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="max-width:280px; margin-left:auto; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Subtotal:</span><span>₹${ord.subtotal.toFixed(2)}</span></div>
+            ${ord.discAmt > 0 ? `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>Discount (${ord.discPct}%):</span><span>-₹${ord.discAmt.toFixed(2)}</span></div>` : ''}
+            ${ord.gstOn ? `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>GST (18%):</span><span>₹${ord.gstAmt.toFixed(2)}</span></div>` : ''}
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-top:2px solid #14366B; font-size:16px; font-weight:800; color:#14366B;">
+              <span>Grand Total:</span><span>₹${ord.total.toFixed(2)}</span>
+            </div>
+          </div>
+          ${ord.notes ? `<div style="margin-top:14px; font-size:12px;"><strong>Notes:</strong> ${escapeHtml(ord.notes)}</div>` : ''}
+        </div>`;
+      window.print();
+    }
+
+    function printCurrentOrder() {
+      const ord = buildOrderObject();
+      if (ord) printOrderSlip(ord);
+    }
+
+    // ==========================================
+    // ALL-USERS ORDER HISTORY
+    // ==========================================
+    function renderHistoryUserDropdown() {
+      const sel = document.getElementById('historyUserFilter');
+      const prev = sel.value || 'All';
+      sel.innerHTML = `<option value="All">👥 All Users (${users.length})</option>` +
+        users.map(u => `<option value="${u.id}">👤 ${escapeHtml(u.name)}</option>`).join('');
+      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function renderHistory() {
+      const q = document.getElementById('historySearch').value.trim().toLowerCase();
+      const uFilter = document.getElementById('historyUserFilter').value;
+
+      const filtered = orders.filter(o => {
+        if (uFilter !== 'All' && o.userId !== uFilter) return false;
+        if (q) {
+          const itemMatch = (o.items || []).some(it => (it.name || '').toLowerCase().includes(q));
+          const txtMatch = (o.dealer || '').toLowerCase().includes(q) ||
+            (o.id || '').toLowerCase().includes(q) ||
+            (o.userName || '').toLowerCase().includes(q) ||
+            (o.city || '').toLowerCase().includes(q);
+          if (!itemMatch && !txtMatch) return false;
+        }
+        return true;
+      });
+
+      const totalVal = filtered.reduce((s, o) => s + (o.total || 0), 0);
+      const uniqueUsers = new Set(filtered.map(o => o.userId || o.userName || 'Staff')).size;
+      document.getElementById('kpiTotalOrders').textContent = filtered.length;
+      document.getElementById('kpiTotalValue').textContent = `₹${totalVal.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+      document.getElementById('kpiActiveUsers').textContent = uniqueUsers;
+
+      const el = document.getElementById('historyList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card empty-state"><div class="big">📋</div><strong>No orders found</strong></div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(o => {
+        const itemsSummary = (o.items || []).map(it =>
+          `<div style="font-size:11.5px; color:var(--text); padding:2px 0;">• ${escapeHtml(it.name)} — <b>${it.qty} ${escapeHtml(it.unit)}</b> × ₹${it.rate}</div>`
+        ).join('');
+        return `<div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div class="row" style="gap:5px; margin-bottom:4px;">
+                <span class="tag tag-user">👤 ${escapeHtml(o.userName || 'Staff')}</span>
+                <span class="tag tag-size">${escapeHtml(o.id)}</span>
+              </div>
+              <div style="font-weight:800; color:var(--navy); font-size:14.5px;">${escapeHtml(o.dealer)}${o.city ? ` (${escapeHtml(o.city)})` : ''}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${o.date} • ${(o.items || []).length} item(s)</div>
+            </div>
+            <div style="font-size:16px; font-weight:800; color:var(--terracotta);">₹${(o.total || 0).toFixed(2)}</div>
+          </div>
+          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:8px; padding:7px 9px; margin-top:8px;">
+            ${itemsSummary}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-success btn-sm" onclick="shareHistoryWA('${o.id}')">📲 WhatsApp</button>
+            <button class="btn btn-primary btn-sm" onclick="printHistorySlip('${o.id}')">🖨️ PDF Slip</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteHistoryOrder('${o.id}')">🗑️ Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function shareHistoryWA(id) { const o = orders.find(x => x.id === id); if (o) shareOrderWhatsApp(o); }
+    function printHistorySlip(id) { const o = orders.find(x => x.id === id); if (o) printOrderSlip(o); }
+    async function deleteHistoryOrder(id) {
+      if (!confirm('Delete this saved order?')) return;
+      orders = orders.filter(x => x.id !== id);
+      await dbPut('kv', { key: 'orders', value: orders });
+      deleteOrderFromCloud(id);
+      renderHistory();
+      renderUsers();
+      showToast('Order deleted');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    // ==========================================
+    // BOOT
+    // ==========================================
+    (async function boot() {
+      populateStaticUnitSelects();
+      updateSubOptions();
+      await initDB();
+
+      // Auto-connect Cloud Sync if opened via Team Invite Link (?sync=...)
+      const params = new URLSearchParams(window.location.search);
+      const syncParam = params.get('sync');
+      if (syncParam) {
+        cloudUrl = normalizeCloudUrl(syncParam);
+        await dbPut('kv', { key: 'cloudUrl', value: cloudUrl });
+        window.history.replaceState({}, '', window.location.pathname);
+      } else {
+        const savedCloud = await dbGet('kv', 'cloudUrl');
+        cloudUrl = savedCloud ? savedCloud.value : '';
+      }
+      updateSyncUI();
+
+      const savedLogo = await dbGet('kv', 'customLogo');
+      if (savedLogo && savedLogo.value) applyLogo(savedLogo.value);
+
+      catalogs = await dbGetAll('catalogs');
+      catalogs.sort((a, b) => b.id.localeCompare(a.id));
+
+      const savedStock = await dbGet('kv', 'stock');
+      stock = savedStock ? savedStock.value : [];
+
+      const savedOrders = await dbGet('kv', 'orders');
+      orders = savedOrders ? savedOrders.value : [];
+
+      const savedUsers = await dbGet('kv', 'users');
+      users = savedUsers ? savedUsers.value : [];
+
+      // SAFE IN-PLACE DATA MIGRATION (Preserves 100% of v1/v2 Catalogs, Stock, Orders & Logo)
+      let migrated = false;
+      const baseTs = Date.now() - (orders.length * 60000);
+      orders.forEach((o, idx) => {
+        if (!o.ts) {
+          o.ts = baseTs + ((orders.length - idx) * 1000);
+          migrated = true;
+        }
+        if (!o.userName) {
+          o.userName = 'Previous Orders';
+          migrated = true;
+        }
+        if (!o.userId) {
+          o.userId = 'legacy_v1';
+          migrated = true;
+        }
+      });
+      if (migrated) {
+        await dbPut('kv', { key: 'orders', value: orders });
+      }
+
+      // Ensure legacy orders are filterable if any exist
+      const hasLegacyOrders = orders.some(o => o.userId === 'legacy_v1');
+      if (hasLegacyOrders && !users.some(u => u.id === 'legacy_v1')) {
+        users.push({
+          id: 'legacy_v1',
+          name: 'Previous Orders',
+          phone: '',
+          role: 'Salesperson',
+          joinedAt: 'Upgraded from v1',
+          lastActive: new Date().toLocaleDateString('en-IN')
+        });
+        await dbPut('kv', { key: 'users', value: users });
+      }
+
+      const prevSchema = await dbGet('kv', 'appVersion');
+      if (!prevSchema || prevSchema.value !== 'v3') {
+        await dbPut('kv', { key: 'appVersion', value: 'v3' });
+        if (catalogs.length || stock.length || orders.length) {
+          setTimeout(() => {
+            showToast(`Upgraded to v3! Kept ${catalogs.length} catalogs, ${stock.length} stock & ${orders.length} orders.`);
+          }, 500);
+        }
+      }
+
+      const savedUserId = await dbGet('kv', 'currentUserId');
+      if (savedUserId && savedUserId.value) {
+        currentUser = users.find(u => u.id === savedUserId.value) || null;
+      }
+
+      if (cloudUrl) {
+        await syncAllFromCloud(false);
+        if (savedUserId && savedUserId.value && !currentUser) {
+          currentUser = users.find(u => u.id === savedUserId.value) || null;
+        }
+      }
+
+      updateActiveUserUI();
+      renderSubPills();
+      renderCatalogs();
+      renderStock();
+      renderOrderProductSearch();
+      renderCart();
+      renderHistoryUserDropdown();
+      renderHistory();
+      renderUsers();
+
+      // Only prompt sign-in if no real user profile exists yet
+      if (!currentUser) {
+        openUserSwitchModal();
+      }
+    })();
+  </script>
+</body>
+</html>
